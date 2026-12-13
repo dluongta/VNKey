@@ -1,5 +1,5 @@
 #define MyAppName "VNKey"
-#define MyAppVersion "1.0.0.1"
+#define MyAppVersion "1.0.0.0"
 #define MyAppPublisher "Dinh Luong Ta"
 #define MyAppExeName "VNKey.exe"
 #define DoubleAmp(Value) StringChange(Value, "&", "&&")
