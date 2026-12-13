@@ -1,8 +1,8 @@
 # depslib dependency file v1.0
-1794373769 source:d:\cpp\vnkey\resource.rc
+1794474146 source:d:\cpp\vnkey\resource.rc
 	<windows.h>
 
-1794288547 source:d:\cpp\vnkey\vnkey.cpp
+1797128405 source:d:\cpp\vnkey\vnkey.cpp
 	<windows.h>
 	<shellapi.h>
 	<shlobj.h>

@@ -28,11 +28,9 @@ using namespace std;
 
 #define WM_TRAYICON (WM_USER + 100)
 #define ID_TRAY_TOGGLE_VE 1001
-#define ID_TRAY_MODERN_TONE 1002
 #define ID_TRAY_CHROME_FIX 1003
 #define ID_TRAY_EXIT 1004
 
-// ID của icon trong file resource.rc
 #define IDI_MAIN_ICON 101
 
 HHOOK g_hKeyboardHook = NULL;
@@ -46,7 +44,6 @@ HICON g_hIconLargeV = NULL;
 HICON g_hIconLargeE = NULL;
 
 bool g_isVietnamese = true;
-bool g_modernTone = false;
 bool g_chromeFix = true;
 bool g_ctrlShiftPrimed = false;
 
@@ -182,13 +179,6 @@ int FindToneTargetIndex(const wstring &word)
     if (vowelIndices.size() >= 3) return vowelIndices[1];
     bool hasEndingConsonant = (vowelIndices.back() < len - 1);
     if (hasEndingConsonant) return vowelIndices[1];
-
-    int r1, t1, r2, t2;
-    GetVowelInfo(word[vowelIndices[0]], r1, t1);
-    GetVowelInfo(word[vowelIndices[1]], r2, t2);
-    int b1 = r1 % 12, b2 = r2 % 12;
-    if ((b1 == 6 && b2 == 0) || (b1 == 6 && b2 == 3) || (b1 == 9 && b2 == 11))
-        return g_modernTone ? vowelIndices[1] : vowelIndices[0];
 
     return vowelIndices[0];
 }
@@ -385,7 +375,6 @@ bool ProcessKey(wchar_t ch)
     return false;
 }
 
-// Hàm vẽ Icon chống răng cưa SSAA siêu nét (Dùng cho Tray Icon runtime)
 HICON CreateTrayIcon(bool isViet, int size)
 {
     if (size < 16) size = 16;
@@ -565,7 +554,6 @@ void ShowContextMenu(HWND hWnd)
 {
     POINT pt; GetCursorPos(&pt); HMENU hMenu = CreatePopupMenu();
     AppendMenuW(hMenu, MF_STRING | (g_isVietnamese ? MF_CHECKED : 0), ID_TRAY_TOGGLE_VE, L"Bật Tiếng Việt (Ctrl+Shift | Alt+Z)");
-    AppendMenuW(hMenu, MF_STRING | (g_modernTone ? MF_CHECKED : 0), ID_TRAY_MODERN_TONE, L"Bỏ dấu kiểu mới");
     AppendMenuW(hMenu, MF_STRING | (g_chromeFix ? MF_CHECKED : 0), ID_TRAY_CHROME_FIX, L"Sửa lỗi thanh địa chỉ Chrome/Edge");
     AppendMenuW(hMenu, MF_SEPARATOR, 0, NULL);
     AppendMenuW(hMenu, MF_STRING, ID_TRAY_EXIT, L"Thoát bộ gõ");
@@ -584,7 +572,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
         switch (LOWORD(wParam))
         {
         case ID_TRAY_TOGGLE_VE: ToggleVietnameseMode(); break;
-        case ID_TRAY_MODERN_TONE: g_modernTone = !g_modernTone; break;
         case ID_TRAY_CHROME_FIX: g_chromeFix = !g_chromeFix; break;
         case ID_TRAY_EXIT: PostQuitMessage(0); break;
         }
@@ -610,7 +597,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     int smallIconSize = GetSystemMetrics(SM_CXSMICON);
     if (smallIconSize <= 0) smallIconSize = 16;
 
-    // Load icon tĩnh từ file resource để gán cho window chính (và file exe)
     HICON hExeIcon = LoadIconW(hInstance, MAKEINTRESOURCEW(IDI_MAIN_ICON));
 
     g_hIconV = CreateTrayIcon(true, smallIconSize);
@@ -622,13 +608,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     wc.cbSize = sizeof(WNDCLASSEXW);
     wc.lpfnWndProc = WndProc;
     wc.hInstance = hInstance;
-
-    // Gán icon gốc từ Resource, nếu không tìm thấy thì fallback dùng icon tự sinh.
     wc.hIcon = hExeIcon ? hExeIcon : g_hIconLargeV;
-
-    // Vẫn dùng icon tự sinh cho System Tray và thanh Taskbar vì cần tương tác động chữ V/E
     wc.hIconSm = g_hIconV;
-
     wc.lpszClassName = L"VNKeyHiddenWndClass";
     RegisterClassExW(&wc);
 
